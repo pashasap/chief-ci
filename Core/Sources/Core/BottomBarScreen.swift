@@ -207,22 +207,14 @@ public struct BottomBarScreen {
         ]
     }
 
-    /// Badges all four tabs from the Core counts; the Inbox wording stays as it always was.
-    public init(counts: TabCounts, availability: RecordAvailability = RecordAvailability()) {
-        items = [
-            Self.countedTab(.home, "Home", count: counts.home),
-            Self.inboxTab(counts.inbox),
-            Self.recordButton(availability),
-            Self.countedTab(.tasks, "Tasks", count: counts.tasks),
-            Self.countedTab(.settings, "Settings", count: counts.settings),
-        ]
+    /// The slot-to-count mapping: only the Inbox slot carries a count badge.
+    public static func badgeCount(for kind: BottomBarKind, counts: TabCounts) -> Int? {
+        kind == .inbox ? counts.inbox : nil
     }
 
-    private static func countedTab(_ kind: BottomBarKind, _ label: String, count: Int) -> BottomBarItem {
-        var item = BottomBarItem.tab(kind, label)
-        item.badge = count > 0 ? String(count) : nil
-        item.accessibilityLabel = "\(label), \(count)"
-        return item
+    /// Badges the Inbox slot only; Home, Tasks and Settings carry no badge.
+    public init(counts: TabCounts, availability: RecordAvailability = RecordAvailability()) {
+        self.init(inboxCount: Self.badgeCount(for: .inbox, counts: counts) ?? 0, availability: availability)
     }
 
     private static func inboxTab(_ count: Int) -> BottomBarItem {

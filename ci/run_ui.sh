@@ -21,6 +21,9 @@ RESULT=$A/result.xcresult
 xcrun simctl boot "$SIM_UDID" > /dev/null 2>&1
 xcrun simctl bootstatus "$SIM_UDID" -b > /dev/null
 echo "TIMING booted at $(( $(date +%s) - JOB_T0 ))s"
+for KEY in DidShowContinuousPathIntroduction DidShowGestureKeyboardIntroduction KeyboardDidShowProductivityTutorial UIKeyboardDidShowInternationalInfoIntroduction; do
+  xcrun simctl spawn "$SIM_UDID" defaults write com.apple.keyboard.preferences $KEY -bool true > /dev/null 2>&1 < /dev/null
+done
 xcrun simctl ui "$SIM_UDID" appearance "${AUDIT_APPEARANCE:-light}"
 # a screenshot of a simulator that does not answer must not cost the budget: it gets 8 s
 shot () {

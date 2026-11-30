@@ -41,7 +41,7 @@ public struct RootHeadingPresentation: Equatable, Sendable {
         case .tab, nil:
             switch tab {
             case .home: title = "Home"
-            case .inbox: title = "Inbox"
+            case .inbox: title = "CHIEF QUEUE"
             case .today: title = "Tasks"
             case .settings: title = "Settings"
             }

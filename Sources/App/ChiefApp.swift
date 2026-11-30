@@ -105,8 +105,8 @@ struct RootView: View {
         return VStack(spacing: .zero) {
             content(layout)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .safeAreaInset(edge: .bottom, spacing: .zero) { orbComposerInset }
-            if environment.recording.isPanelPresented && !environment.recording.isTypingInstead {
+                .safeAreaInset(edge: .bottom, spacing: .zero) { orbModeInset }
+            if environment.recording.isPanelPresented {
                 recordingPanel(layout)
                     .accessibilityHidden(backgroundHidden)
                     .allowsHitTesting(!backgroundHidden)
@@ -123,33 +123,19 @@ struct RootView: View {
     }
 
     private var backgroundHidden: Bool {
-        TypedCaptureScreen.hidesBackground(
-            orbHidesBackground: orbModel.hidesBackgroundFromAccessibility,
-            typingInstead: environment.recording.isTypingInstead)
+        orbModel.hidesBackgroundFromAccessibility
     }
 
     /// The typed composer has focus: the bottom bar and orb step aside so Discard and Send sit above the keyboard.
     private var isTyping: Bool {
         var composerOpen = false
         if case .keyboardComposer = orbModel.mode { composerOpen = true }
-        return TypedCaptureScreen.hidesBottomBar(
-            orbComposerOpen: composerOpen,
-            typingInstead: environment.recording.isTypingInstead)
+        return composerOpen
     }
 
-    /// Type-instead composer from the recording panel; it sits in the keyboard-following inset.
-    private var typeInsteadComposer: some View {
-        DynamicComposerSheet(
-            model: environment.typed,
-            availability: environment.recording.recordAvailability,
-            onRecordInstead: { _Concurrency.Task { await environment.recording.recordInstead() } },
-            onDismiss: { environment.recording.closeTypedPanel() })
-            .auditRoot(typeInsteadAuditRoot)
-    }
-
-    private var typeInsteadAuditRoot: String? {
-        guard let stop = environment.audit?.stop, stop.id == "independent-write" else { return nil }
-        return stop.root
+    private var composerAuditRoot: String? {
+        if let stop = environment.audit?.stop, stop.id == "independent-write" { return stop.root }
+        return environment.auditRootID("composer")
     }
 
     private func content(_ layout: RecordingPanelLayout) -> some View {
@@ -171,15 +157,6 @@ struct RootView: View {
     }
 
     @ViewBuilder
-    private var orbComposerInset: some View {
-        if environment.recording.isTypingInstead {
-            typeInsteadComposer
-        } else {
-            orbModeInset
-        }
-    }
-
-    @ViewBuilder
     private var orbModeInset: some View {
         switch orbModel.mode {
         case .attachmentPicker:
@@ -191,16 +168,12 @@ struct RootView: View {
             DynamicComposerSheet(
                 model: environment.typed,
                 availability: environment.recording.recordAvailability,
-                onRecordInstead: {
-                    orbModel.dismiss()
-                    present()
-                },
                 onDismiss: {
                     environment.typed.cancel()
                     orbModel.dismiss()
                 }
             )
-            .auditRoot(environment.auditRootID("composer"))
+            .auditRoot(composerAuditRoot)
         case .chat:
             ChatSheetView(environment: environment, onClose: { orbModel.dismiss() })
                 .auditRoot(environment.auditRootID("chat"))
@@ -230,16 +203,21 @@ struct RootView: View {
 
     private func wireCallbacksAndAuditRoute() {
         environment.typed.onEditSubmit = { submission in await submitTileEdit(submission) }
+        environment.recording.onWriteInstead = { openOrbComposer() }
         guard let auditStop = environment.audit?.stop else { return }
         guard let destination = AuditRoute.destination(for: auditStop.id) else { return }
         switch destination.orbMode {
         case "radial": orbModel.longPressOrb()
-        case "composer":
-            orbModel.chooseRadial(.keyboard, availability: environment.recording.recordAvailability)
+        case "composer", "write": openOrbComposer()
         default: break
         }
         if destination.showsChat { orbModel.chooseRadial(.chat, availability: environment.recording.recordAvailability) }
         auditFocusEditor = destination.showsFocusEditor
+    }
+
+    /// Every typed-capture route, including Write on the microphone-denied panel, opens the orb's composer.
+    private func openOrbComposer() {
+        orbModel.chooseRadial(.keyboard, availability: environment.recording.recordAvailability)
     }
 
     private func syncTypedContext(for mode: CaptureOrbMode) {

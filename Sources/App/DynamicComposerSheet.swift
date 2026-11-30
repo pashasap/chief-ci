@@ -4,10 +4,17 @@ import Core
 struct DynamicComposerSheet: View {
     let model: TypedCaptureModel
     let availability: RecordAvailability
-    let onRecordInstead: () -> Void
     let onDismiss: () -> Void
 
+    @State private var orbComposer: OrbComposerModel
     @FocusState private var fieldFocused: Bool
+
+    init(model: TypedCaptureModel, availability: RecordAvailability, onDismiss: @escaping () -> Void) {
+        self.model = model
+        self.availability = availability
+        self.onDismiss = onDismiss
+        _orbComposer = State(initialValue: OrbComposerModel(typed: model))
+    }
 
     private var textBinding: Binding<String> {
         Binding(get: { model.text }, set: { model.text = $0 })
@@ -54,20 +61,6 @@ struct DynamicComposerSheet: View {
                 .foregroundStyle(Theme.text)
                 .wrapping()
             Spacer()
-            if model.editingHandle == nil,
-               let voiceSwitch = screen.controls.first(where: { $0.action == .recordInstead && $0.isEnabled }) {
-                Button {
-                    onRecordInstead()
-                } label: {
-                    Image(systemName: "mic.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(minWidth: screen.voiceSwitchMinimumSide, minHeight: screen.voiceSwitchMinimumSide)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(voiceSwitch.label)
-            }
         }
     }
 
@@ -96,7 +89,7 @@ struct DynamicComposerSheet: View {
     }
 
     private func composerField(_ screen: TypedCaptureScreen) -> some View {
-        TextField(screen.composerPlaceholder, text: textBinding, axis: .vertical)
+        TextField(orbComposer.screen.placeholder, text: textBinding, axis: .vertical)
             .lineLimit(1...5)
             .textFieldStyle(.plain)
             .font(.body)
@@ -109,22 +102,38 @@ struct DynamicComposerSheet: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(Theme.primaryWhite.opacity(0.14), lineWidth: 1)
             )
-            .accessibilityLabel(screen.composerPlaceholder)
+            .accessibilityLabel(orbComposer.screen.fieldAccessibilityLabel)
     }
 
     private func footerRow(_ screen: TypedCaptureScreen) -> some View {
-        HStack(spacing: 10) {
-            ForEach(screen.footerControls, id: \.label) { control in
-                footerButton(control)
+        let controls = orbComposer.screen.controls
+        return HStack(spacing: 10) {
+            ForEach(Array(controls.enumerated()), id: \.offset) { index, control in
+                footerButton(control, isPrimary: index == 0)
+            }
+        }
+        .confirmationDialog(
+            orbComposer.pendingDiscard?.title ?? "", isPresented: discardPresented, titleVisibility: .visible
+        ) {
+            if let pending = orbComposer.pendingDiscard {
+                Button(pending.confirmLabel, role: .destructive) {
+                    orbComposer.confirmDiscard()
+                    onDismiss()
+                }
+                Button(pending.cancelLabel, role: .cancel) { orbComposer.declineDiscard() }
             }
         }
     }
 
+    private var discardPresented: Binding<Bool> {
+        Binding(get: { orbComposer.pendingDiscard != nil }, set: { if !$0 { orbComposer.declineDiscard() } })
+    }
+
     @ViewBuilder
-    private func footerButton(_ control: TypedCaptureControl) -> some View {
-        let isPrimary = control.action == .save
+    private func footerButton(_ control: OrbComposerControl, isPrimary: Bool) -> some View {
+        let enabled = true
         Button {
-            perform(control.action)
+            perform(control.label)
         } label: {
             Text(control.label)
                 .font(.subheadline.weight(.semibold))
@@ -132,17 +141,14 @@ struct DynamicComposerSheet: View {
                 .wrapping()
                 .frame(maxWidth: .infinity, minHeight: Theme.minimumTapTarget)
                 .padding(.horizontal, 12)
-                .background(footerBackground(isPrimary: isPrimary, enabled: control.isEnabled))
+                .background(footerBackground(isPrimary: isPrimary, enabled: enabled))
                 .clipShape(Capsule())
                 .overlay {
                     Capsule().strokeBorder(Theme.primaryWhite.opacity(isPrimary ? 0.25 : 0.16), lineWidth: 1)
                 }
         }
         .buttonStyle(.plain)
-        .disabled(!control.isEnabled)
-        .opacity(control.isEnabled ? 1.0 : 0.45)
-        .accessibilityLabel(control.label)
-        .accessibilityHint(control.disabledReason ?? "")
+        .accessibilityLabel(control.accessibilityLabel)
     }
 
     private func footerBackground(isPrimary: Bool, enabled: Bool) -> some ShapeStyle {
@@ -154,18 +160,15 @@ struct DynamicComposerSheet: View {
         return AnyShapeStyle(Theme.glassBaseMid.opacity(enabled ? 0.72 : 0.4))
     }
 
-    private func perform(_ action: TypedCaptureAction) {
-        switch action {
-        case .save:
+    private func perform(_ label: String) {
+        switch label {
+        case OrbComposerScreen.controlLabels[0]:
             _Concurrency.Task { await model.submit() }
-        case .discardDraft:
-            model.discardDraft()
+        case OrbComposerScreen.controlLabels[1]:
+            orbComposer.close()
             onDismiss()
-        case .cancel:
-            model.cancel()
-            onDismiss()
-        case .recordInstead:
-            onRecordInstead()
+        default:
+            orbComposer.requestDiscard()
         }
     }
 }

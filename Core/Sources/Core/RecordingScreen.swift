@@ -2,7 +2,10 @@ import Foundation
 
 public enum ScreenScheme: Equatable, Sendable { case light, dark }
 
-public enum RecordingAction: Equatable, Sendable { case stop, discard, typeInstead, done, write, openSettings }
+public enum RecordingAction: Equatable, Sendable { case stop, discard, done, write, openSettings
+    /// Retired: no control produces it; kept so older callers compile until their tests are retired (V38-T2).
+    case typeInstead
+}
 
 public struct RecordingControl: Equatable, Sendable {
     public var label: String
@@ -168,7 +171,6 @@ public struct RecordingScreen {
             return [
                 RecordingControl(label: "Stop", action: .stop, isFullWidth: true),
                 RecordingControl(label: "Discard", action: .discard, isFullWidth: false),
-                RecordingControl(label: "Type instead", action: .typeInstead, isFullWidth: false),
             ]
         }
         return [RecordingControl(label: "Done", action: .done, isFullWidth: true)]

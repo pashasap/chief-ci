@@ -21,7 +21,6 @@ public final class RecordingModel {
     public private(set) var isDelivered = false
     public private(set) var isClosed = false
     public private(set) var isConfirmingTypeInstead = false
-    public private(set) var isTypingInstead = false
     public private(set) var waveformSamples: [Double] = []
     public nonisolated static let microphoneDenied = "Microphone not allowed"
     public nonisolated static let startFailedText = "Could not start recording"
@@ -67,13 +66,21 @@ public final class RecordingModel {
     public var canStart: Bool { !isStarting && !isRecording && !isFinishing }
 
     public var isPanelPresented: Bool {
-        isTypingInstead || (!isClosed && (isStarting || isRecording || isFinishing || savedMessage != nil || message != nil))
+        let working = isStarting || isRecording || isFinishing
+        let hasNotice = savedMessage != nil || message != nil
+        return !isClosed && (working || hasNotice)
     }
 
+    /// Retired (V38-T2): there is no typing-instead state; the orb composer owns typed capture.
+    public var isTypingInstead: Bool { false }
+
+    /// Retired (V38-T2): closes the recording panel only.
     public func closeTypedPanel() {
-        isTypingInstead = false
         isClosed = true
     }
+
+    /// Called when a recording was saved and the user asked to write instead; the app opens the orb composer.
+    @ObservationIgnored public var onWriteInstead: (@MainActor () -> Void)?
 
     public func start() async {
         guard canStart else { return }
@@ -100,7 +107,6 @@ public final class RecordingModel {
         isDelivered = false
         isClosed = false
         isConfirmingTypeInstead = false
-        isTypingInstead = false
         confirmingDiscard = false
     }
 
@@ -252,7 +258,7 @@ public final class RecordingModel {
             requestTypeInstead()
         } else if !isFinishing {
             isClosed = true
-            isTypingInstead = true
+            onWriteInstead?()
         }
     }
 
@@ -300,7 +306,6 @@ public final class RecordingModel {
 
     public func recordInstead() async {
         guard canStart else { return }
-        isTypingInstead = false
         await start()
     }
 

@@ -175,7 +175,8 @@ struct RecordView: View {
         switch action {
         case .stop: _Concurrency.Task { await recording.stop() }
         case .discard: _Concurrency.Task { await recording.discard() }
-        case .typeInstead, .write: _Concurrency.Task { await environment.openWrite() }
+        case .write: _Concurrency.Task { await environment.openWrite() }
+        case .typeInstead: break
         case .done: recording.done()
         case .openSettings:
             if environment.audit == nil, let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

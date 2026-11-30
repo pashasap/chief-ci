@@ -106,6 +106,7 @@ public final class LayoutAuditFixture: FileStore, Clock, UUIDSource, TokenStore,
         case "xl-bottom-bar": fields = unreadableFields
         case "tasks-today-picks": fields = picksFields
         case "tasks-later-candidate": fields = candidateFields
+        case "inbox-universal-tiles": fields = suggestionFields
         default: fields = try todayFields()
         }
         return Data("""
@@ -123,6 +124,18 @@ public final class LayoutAuditFixture: FileStore, Clock, UUIDSource, TokenStore,
               {"handle":"pick-marked-second","rev":"r1","text":"Book the supply run","state":"open","when":{"kind":"later"},"pick":"today"}],
             "waiting":[],
             "candidates":[]
+            """
+    }
+
+    /// Two open suggestions, so the Inbox shows tiles with their controls.
+    private var suggestionFields: String {
+        """
+            "tasks":[],
+            "waiting":[],
+            "candidates":[],
+            "proposals":[
+              {"handle":"sample-suggestion-first","rev":"r1","would":"Schedule the demo kit review","state":"open"},
+              {"handle":"sample-suggestion-second","rev":"r1","would":"Order the sample supplies","state":"open"}]
             """
     }
 

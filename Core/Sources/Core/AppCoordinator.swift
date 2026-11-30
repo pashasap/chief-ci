@@ -49,7 +49,7 @@ public final class AppCoordinator {
     }
 
     public func openWrite(recording: RecordingModel, typed: TypedCaptureModel) async {
-        typed.reopen()
+        if !recording.isRecording { typed.reopen() }
         recording.openWrite()
     }
 
