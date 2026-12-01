@@ -93,7 +93,7 @@ struct RecordView: View {
 
     private var confirmingBinding: Binding<Bool> {
         Binding(
-            get: { recording.isConfirmingTypeInstead },
+            get: { recording.isConfirmingExit },
             set: { if !$0 { recording.cancelTypeInstead() } })
     }
 

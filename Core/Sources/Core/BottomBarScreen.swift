@@ -89,6 +89,8 @@ public struct BottomBarItem: Equatable, Sendable {
     public var reservesBadgeSpace = false
     public var iconTopAligned = false
     public var labelWrapsMidWord = false
+    /// The badge always shows the whole number: never cut, never "1,…".
+    public var badgeTruncates: Bool { false }
     /// Horizontal gap between the icon's trailing edge and the badge; 0 keeps the default overlay layout.
     public var badgeOffset: Double = 0
     public var minimumWidth: Double { max(DesignTokens.minimumTapTarget, size) }

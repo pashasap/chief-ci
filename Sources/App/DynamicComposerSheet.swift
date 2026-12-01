@@ -40,7 +40,6 @@ struct DynamicComposerSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .liquidGlassTile(glow: .cyan)
         .padding(.horizontal, 12)
-        .padding(.bottom, 8)
         .task {
             await _Concurrency.Task.yield()
             fieldFocused = true

@@ -17,7 +17,7 @@ public struct RecordingControl: Equatable, Sendable {
     public var accessibilityLabel: String { label }
 }
 
-public struct TypeInsteadConfirmation: Equatable, Sendable {
+public struct RecordingExitConfirmation: Equatable, Sendable {
     public var title: String
     public var confirmLabel: String
     public var cancelLabel: String
@@ -103,7 +103,7 @@ public struct RecordingScreen {
     public let deliveryLine: String?
     public let controls: [RecordingControl]
     public let footerControls: [RecordingControl]
-    public let confirmation: TypeInsteadConfirmation?
+    public let confirmation: RecordingExitConfirmation?
     public let isClosed: Bool
     public private(set) var scalableText = true
     public private(set) var wrapsWholeWords = true
@@ -147,12 +147,12 @@ public struct RecordingScreen {
         deliveryLine = model.deliveryLine
         controls = recovery + Self.controls(recording: recording)
         footerControls = denied ? [] : Self.footerControls(recording: recording)
-        confirmation = model.isConfirmingTypeInstead
-            ? (model.confirmingDiscard ? TypeInsteadConfirmation(title: "Discard this recording?",
-                confirmLabel: "Discard", cancelLabel: "Keep recording") : Self.typeInsteadConfirmation) : nil
+        confirmation = model.isConfirmingExit
+            ? (model.confirmingDiscard ? RecordingExitConfirmation(title: "Discard this recording?",
+                confirmLabel: "Discard", cancelLabel: "Keep recording") : Self.writeInsteadConfirmation) : nil
     }
 
-    private static let typeInsteadConfirmation = TypeInsteadConfirmation(
+    private static let writeInsteadConfirmation = RecordingExitConfirmation(
         title: "Save this recording and write instead?",
         confirmLabel: "Type instead", cancelLabel: "Keep recording")
 

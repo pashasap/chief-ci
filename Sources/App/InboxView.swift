@@ -58,7 +58,7 @@ struct InboxView: View {
 
     private func inboxHeader(_ screen: InboxScreen) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Chief Queue")
+            Text(InboxScreen.queueCaption)
                 .font(.caption.weight(.semibold))
                 .textCase(.uppercase)
                 .foregroundStyle(Theme.accent)

@@ -191,6 +191,10 @@ struct UniversalTaskTileView<TitleContent: View>: View {
         }
     }
 
+    private var layout: TileActionLayout {
+        TileActionLayout(width: 402, largestText: dynamicTypeSize.isAccessibilitySize)
+    }
+
     private func actionButton(_ kind: TileActionKind) -> some View {
         let tint = actionColor(kind)
         return Button {
@@ -199,8 +203,10 @@ struct UniversalTaskTileView<TitleContent: View>: View {
             Label(kind.label, systemImage: kind.symbol)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(tint)
-                .wrapping()
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .lineLimit(layout.rows.first?.first?.lineLimit)
+                .minimumScaleFactor(layout.labelMinimumScaleFactor)
+                .allowsTightening(true)
+                .frame(maxWidth: .infinity, minHeight: layout.rows.first?.first?.minimumHeight ?? 44)
                 .padding(.horizontal, 6)
                 .background(tint.opacity(0.14), in: Capsule())
                 .overlay(Capsule().strokeBorder(tint.opacity(0.28), lineWidth: 0.75))

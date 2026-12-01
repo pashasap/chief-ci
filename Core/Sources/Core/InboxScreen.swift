@@ -223,6 +223,8 @@ public struct InboxScreen {
     /// Shown when a snapshot is loaded and nothing is under "Needs you".
     public let needsYouEmptyText: String?
 
+    /// The small caption above the Inbox heading.
+    public static let queueCaption = "Kit Queue"
     public static let needsYouEmpty = "Nothing needs you. Enjoy it while it lasts."
 
     let inbox: InboxModel

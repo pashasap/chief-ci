@@ -20,7 +20,7 @@ public final class RecordingModel {
     public private(set) var timerText = "0:00"
     public private(set) var isDelivered = false
     public private(set) var isClosed = false
-    public private(set) var isConfirmingTypeInstead = false
+    public private(set) var isConfirmingExit = false
     public private(set) var waveformSamples: [Double] = []
     public nonisolated static let microphoneDenied = "Microphone not allowed"
     public nonisolated static let startFailedText = "Could not start recording"
@@ -106,7 +106,7 @@ public final class RecordingModel {
         waveformSamples = []
         isDelivered = false
         isClosed = false
-        isConfirmingTypeInstead = false
+        isConfirmingExit = false
         confirmingDiscard = false
     }
 
@@ -181,7 +181,7 @@ public final class RecordingModel {
         isFinishing = true
         isRecording = false
         clientId = nil
-        isConfirmingTypeInstead = false
+        isConfirmingExit = false
         let duration = pipeline.recorder.elapsed
         // Finalization owns the recorder only until the audio is on disk; transcription does not.
         let audio = await saveAudio(id: id)
@@ -241,7 +241,7 @@ public final class RecordingModel {
     public func discard() async {
         if pipeline.recorder.elapsed > 3 {
             confirmingDiscard = true
-            isConfirmingTypeInstead = true
+            isConfirmingExit = true
             return
         }
         guard await abandon() else { return }
@@ -265,15 +265,15 @@ public final class RecordingModel {
     public func requestTypeInstead() {
         guard isRecording else { return }
         confirmingDiscard = false
-        isConfirmingTypeInstead = true
+        isConfirmingExit = true
     }
 
     public func cancelTypeInstead() {
-        isConfirmingTypeInstead = false
+        isConfirmingExit = false
     }
 
     public func confirmTypeInstead() async {
-        isConfirmingTypeInstead = false
+        isConfirmingExit = false
         if confirmingDiscard {
             guard await abandon() else { return }
             isClosed = true

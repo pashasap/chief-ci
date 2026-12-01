@@ -43,6 +43,7 @@ struct RootView: View {
     @State private var focusModel: FocusFilterModel
     @State private var briefingAudio: BriefingAudioModel
     @State private var orbModel = CaptureOrbModel()
+    @State private var keyboard = KeyboardFrameAdapter()
     @State private var auditFocusEditor = false
     @State private var framingStore: FramingSignalStore
 
@@ -63,6 +64,7 @@ struct RootView: View {
             ZStack(alignment: .bottom) {
                 AmbientScreenCanvas()
                 screenStack(proxy.size)
+                    .padding(.bottom, keyboard.inset(containerBottom: proxy.frame(in: .global).maxY))
                 OrbRadialMenuView(
                     model: orbModel,
                     availability: environment.recording.recordAvailability,
@@ -72,6 +74,7 @@ struct RootView: View {
                 .auditRoot(orbModel.mode == .radialOpen ? environment.auditRootID("radial") : nil)
             }
         }
+        .ignoresSafeArea(.keyboard)
         .sheet(isPresented: $auditFocusEditor) {
             FocusEditorSheet(model: focusModel).auditRoot(environment.auditRootID("focus-editor"))
         }
