@@ -14,6 +14,7 @@ set +e
 CUTOFF=$1; EXTENDED=${2:-$1}; FINALIZE_S=${FINALIZE_S:-25}; FINALIZE_TIMEOUT_S=${FINALIZE_TIMEOUT_S:-60}
 STALL_S=${STALL_S:-45}; QUIET_S=${QUIET_S:-200}  # the notice below; the quiet window after a timeout (the spindump)
 A=ci/artifacts; mkdir -p $A/stall /tmp/audit-stops
+echo "running" > $A/xctest_status.txt
 XTR=$(ls ci/DD/Build/Products/*.xctestrun | head -1)
 RESULT=$A/result.xcresult
 # the simulator boots here, after the build: booting it during the build slowed the build from about 40 s to 5 minutes
@@ -92,11 +93,16 @@ while kill -0 $pid 2>/dev/null; do
     shot t$i
   fi
 done
+STOPPED=finished
 if kill -0 $pid 2>/dev/null; then
+  STOPPED=stopped
   kill $pid  # a xcodebuild killed outright leaves the bundle without Info.plist: ask it to stop and let it finalize
   for _ in $(seq 1 $FINALIZE_S); do kill -0 $pid 2>/dev/null || break; sleep 1; done
   kill -9 $pid 2>/dev/null
 fi
+wait $pid 2>/dev/null; XC_EXIT=$?
+# the factory reads this file: the status of xcodebuild itself, and whether this script had to stop it
+echo "$STOPPED $XC_EXIT" > $A/xctest_status.txt
 if [ "${AUDIT_FUZZ:-0}" = "1" ] && [ -f "ci/UITests/AuditFuzzUITests.swift" ] && { [ -z "${SHARD_INDEX:-}" ] || [ "${SHARD_INDEX:-1}" = "1" ]; }; then
   FUZZ_BUDGET=$((EXTENDED - 90))
   FUZZ_ELAPSED=$(( $(date +%s) - JOB_T0 ))
@@ -134,4 +140,4 @@ pkill -x AuditStopsUITests-Runner 2>/dev/null
 xcrun simctl shutdown "$SIM_UDID" > /dev/null 2>&1 & p=$!
 for _ in $(seq 1 15); do kill -0 $p 2>/dev/null || break; sleep 1; done
 echo "TIMING test done at $(( $(date +%s) - JOB_T0 ))s"
-true
+exit $XC_EXIT

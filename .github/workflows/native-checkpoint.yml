@@ -76,8 +76,8 @@ jobs:
         run: |
           set +e
           # cutoff 760 s while no test timed out (the job then ends inside 15 minutes), 980 s once one did (inside 20)
+          # the step ends with the status of xcodebuild: Collect and Upload run after a red step (if: always())
           SHARD_INDEX=${{ matrix.shard }} SHARD_TOTAL=3 bash ci/run_ui.sh 760 980
-          true
 
       - name: Collect
         if: always()
