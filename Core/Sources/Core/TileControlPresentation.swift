@@ -22,13 +22,8 @@ public extension UniversalTaskTile {
     /// Every control the tile shows: its actions, More, Move and each move option.
     var controlPresentations: [TileControlPresentation] {
         var controls = visibleActions.map { TileControlPresentation(label: $0.label, accessibilityLabel: $0.label) }
-        let more = Self.moreMenuAccessibleName
-        controls.append(TileControlPresentation(label: more, accessibilityLabel: more))
-        if !moveOptions.isEmpty {
-            let move = Self.moveMenuAccessibleName
-            controls.append(TileControlPresentation(label: move, accessibilityLabel: move))
-            controls += moveControls
-        }
+        let menuName = menu.accessibilityLabel
+        controls.append(TileControlPresentation(label: menuName, accessibilityLabel: menuName))
         return controls
     }
 }

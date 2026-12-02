@@ -207,7 +207,7 @@ public struct InboxScreen {
             state.isActionable(handle: question.handle, isOpenInSnapshot: question.state == "open")
                 && !state.isDeferred(question.handle)
         }.count
-        return proposals + questions + snapshot.unreadable.count
+        return proposals + questions
     }
     public var uploadNotice: String? { inbox.uploader?.removedNotices.last }
     public let sections: [InboxSection]

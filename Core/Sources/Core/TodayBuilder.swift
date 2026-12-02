@@ -111,9 +111,7 @@ struct TodayBuilder {
     private func taskControls(_ handle: String, state: DecisionState?, scope: PickScope?) -> [InboxControl] {
         let free = state == nil || state == .confirmed
         let done = control("Mark done", .markDone(handle), enabled: free)
-        let more = InboxControl(label: "More", role: .normal, isEnabled: true, state: .idle,
-            action: .taskMore(handle), icon: .more, accessibilityLabel: "More")
-        return [done, more] + removeControls(handle, state: state, scope: scope) + retryControls(handle)
+        return [done] + removeControls(handle, state: state, scope: scope) + retryControls(handle)
     }
 
     /// The one remove control a picked row carries, and only while the pick still stands.
@@ -158,7 +156,6 @@ struct TodayBuilder {
     }
 
     private func isOpenTask(_ task: TaskItem) -> Bool {
-        if model.isKeptDone(task.handle) { return true }
         let state = decisions.state(for: task.handle)
         if state == .confirmed {
             if decisions.reopenedHandles.contains(task.handle) { return task.state == "open" }

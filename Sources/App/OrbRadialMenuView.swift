@@ -53,12 +53,9 @@ struct OrbRadialMenuView: View {
     }
 
     private func targetOffset(for option: OrbRadialOption) -> CGSize {
-        switch option {
-        case .keyboard: return CGSize(width: -84, height: -68)
-        case .attachment: return CGSize(width: 0, height: -104)
-        case .voice: return CGSize(width: 84, height: -68)
-        case .chat: return CGSize(width: 0, height: -160)
-        }
+        let layout = OrbRadialLayout(options: model.radialOptions, radius: 120)
+        guard let placement = layout.placements.first(where: { $0.option == option }) else { return .zero }
+        return CGSize(width: placement.offsetX, height: placement.offsetY)
     }
 
     private func animateFan(open: Bool) {

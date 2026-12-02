@@ -33,8 +33,10 @@ public struct TypedCaptureScreen {
         orbHidesBackground || typingInstead
     }
     public let title = "Type a capture"
-    public let placeholder = "What is on your mind"
-    public let composerPlaceholder = "Write a thought, or describe the attachment"
+    public let placeholder = "What's on your mind"
+    public let composerPlaceholder = "What's on your mind"
+    public let fieldAccessibilityLabel = "What's on your mind"
+    public let lineRange = 1...5
     public let voiceSwitchMinimumSide = DesignTokens.minimumTapTarget
     public let heading: String
     public let attachmentChipText: String?

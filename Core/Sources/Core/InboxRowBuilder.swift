@@ -52,11 +52,6 @@ struct InboxRowBuilder {
         for question in snapshot?.questions ?? [] where isListed(question.handle, state: question.state) {
             rows.append(questionRow(question))
         }
-        for line in snapshot?.unreadable ?? [] {
-            rows.append(InboxScreenRow(kicker: "One line I could not read", text: line.text ?? "",
-                because: "In \(line.file), line \(line.line). It has no time and no id, so it is missing from Today and from the brief.",
-                lineLimit: 2))
-        }
         if let skipText = InboxRows.skipText(inbox.skippedCount) {
             rows.append(InboxScreenRow(kicker: "Skipped", text: skipText))
         }

@@ -27,6 +27,7 @@ struct ChatSheetView: View {
         .padding(.vertical, screen.metrics.verticalPadding)
         .background(Theme.color(DesignTokens.surfaceDeep))
         .task { await openSession() }
+        .onAppear { composerFocused = true }
         .onDisappear { chat.close() }
     }
 
@@ -88,6 +89,8 @@ struct ChatSheetView: View {
                 get: { chat.draft },
                 set: { chat.draft = $0 }))
                 .textFieldStyle(.plain)
+                .frame(minHeight: screen.metrics.fieldMinimumHeight)
+                .contentShape(Rectangle())
                 .focused($composerFocused)
                 .accessibilityLabel(screen.labels.fieldAccessibility)
             Button(screen.sendTitle(isSending: chat.isSending)) {

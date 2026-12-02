@@ -132,6 +132,12 @@ public struct DiagnosticsExportPayload: Codable, Equatable, Sendable {
     public let diagnostics: [SettingsEntry]
 }
 
+public struct SettingsPairCardControl: Equatable, Sendable {
+    public let label: String
+    public let alignment: ControlAlignment
+    public let minimumHeight: Double
+}
+
 /// Everything the settings screen shows, as plain values. The view renders this and nothing else.
 public struct SettingsScreen: Equatable, Sendable {
     public let eyebrow = "Preferences"
@@ -150,6 +156,14 @@ public struct SettingsScreen: Equatable, Sendable {
     public let greetingNameLabel = "Your name"
     public let pairAlignment: ControlAlignment = .leading
     public let pasteLinkAlignment: ControlAlignment = .leading
+    public var pairCardControls: [SettingsPairCardControl] {
+        [
+            SettingsPairCardControl(
+                label: "Paste link", alignment: pasteLinkAlignment, minimumHeight: DesignTokens.minimumTapTarget),
+            SettingsPairCardControl(
+                label: pairTitle, alignment: pairAlignment, minimumHeight: DesignTokens.minimumTapTarget),
+        ]
+    }
     public let entries: [SettingsEntry]
     public let greetingName: String
     public let explanation: String?

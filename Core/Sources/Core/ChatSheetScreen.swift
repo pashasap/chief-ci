@@ -25,6 +25,7 @@ public struct ChatSheetScreen: Equatable, Sendable {
         public let turnSpacing: Double
         public let bubblePadding: Double
         public let composerSpacing: Double
+        public let fieldMinimumHeight: Double
     }
 
     public let labels: Labels
@@ -53,7 +54,8 @@ public struct ChatSheetScreen: Equatable, Sendable {
             horizontalPadding: 16,
             turnSpacing: 10,
             bubblePadding: 12,
-            composerSpacing: 10)
+            composerSpacing: 10,
+            fieldMinimumHeight: DesignTokens.minimumTapTarget)
     }
 
     /// The spoken text of one turn: who said it, then what was said.

@@ -45,7 +45,7 @@ public final class InboxModel {
     public var needsYouCount: Int {
         guard let snapshot else { return 0 }
         return snapshot.proposals.filter { $0.state == "open" }.count
-            + snapshot.questions.filter { $0.state == "open" }.count + snapshot.unreadable.count
+            + snapshot.questions.filter { $0.state == "open" }.count
     }
 
     public func sourceCapture(for handle: String) -> Capture? {

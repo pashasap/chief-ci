@@ -161,7 +161,6 @@ public final class TaskSearchModel {
             + snapshot.tasks.map(\.handle) + snapshot.waiting.map(\.handle) + snapshot.candidates.map(\.handle)
         for handle in handles {
             if deferrals?.isDeferred(handle) == true { state.deferredHandles.insert(handle) }
-            if today?.isKeptDone(handle) == true { state.keptDoneHandles.insert(handle) }
             if decisions?.isPendingPickRemoval(handle) == true { state.hiddenPickHandles.insert(handle) }
             guard let decisionState = decisions?.state(for: handle) else { continue }
             switch decisionState {

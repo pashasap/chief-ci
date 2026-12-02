@@ -131,9 +131,7 @@ struct RootView: View {
 
     /// The typed composer has focus: the bottom bar and orb step aside so Discard and Send sit above the keyboard.
     private var isTyping: Bool {
-        var composerOpen = false
-        if case .keyboardComposer = orbModel.mode { composerOpen = true }
-        return composerOpen
+        orbModel.isTyping
     }
 
     private var composerAuditRoot: String? {

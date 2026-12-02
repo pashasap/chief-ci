@@ -29,6 +29,7 @@ public struct OrbComposerScreen: Equatable, Sendable {
     public static let prompt = "What's on your mind"
     public static let controlLabels = ["Send to Kit ↑", "Close", "Discard draft"]
 
+    public let lineRange = 1...5
     public let placeholder: String
     public let fieldAccessibilityLabel: String
     public let fieldText: String

@@ -27,8 +27,6 @@ struct UniversalTaskTileView<TitleContent: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragOffset: CGFloat = 0
     @State private var confirmingDelete = false
-    @State private var showingMoveDialog = false
-    @State private var showingMoreDialog = false
 
     var body: some View {
         ZStack {
@@ -64,8 +62,7 @@ struct UniversalTaskTileView<TitleContent: View>: View {
             pillBadge
             Spacer(minLength: 4)
             metaView
-            if !tile.moveOptions.isEmpty { moveMenu }
-            moreMenu
+            tileMenu
         }
     }
 
@@ -100,41 +97,31 @@ struct UniversalTaskTileView<TitleContent: View>: View {
         }
     }
 
-    /// The one Move control: its items are the tile's move option labels.
-    private var moveMenu: some View {
-        Button { showingMoveDialog = true } label: {
-            Image(systemName: SuggestionIcon.more.symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
-                .frame(minWidth: Theme.minimumTapTarget, minHeight: Theme.minimumTapTarget)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(UniversalTaskTile.moveMenuAccessibleName)
-        .disabled(!tile.isEnabled || tile.isPending)
-        .accessibilityHint(tile.moveDisabledReason ?? "")
-        .confirmationDialog(UniversalTaskTile.moveMenuAccessibleName, isPresented: $showingMoveDialog,
-                            titleVisibility: .hidden) {
-            ForEach(Array(tile.moveOptions.enumerated()), id: \.offset) { _, option in
-                Button(option.label) { callbacks.onMove?(option.target) }
-                    .accessibilityLabel(option.accessibilityLabel)
+    /// The one three-dot menu; its entries come from `tile.menu`.
+    private var tileMenu: some View {
+        let menu = tile.menu
+        return Menu {
+            ForEach(menu.entries, id: \.kind) { entry in
+                Button(entry.title) { perform(entry.kind) }
             }
-        }
-    }
-
-    private var moreMenu: some View {
-        Button { showingMoreDialog = true } label: {
+        } label: {
             Image(systemName: SuggestionIcon.more.symbol)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.secondaryText)
-                .frame(minWidth: Theme.minimumTapTarget, minHeight: Theme.minimumTapTarget)
+                .frame(minWidth: menu.minimumWidth, minHeight: menu.minimumHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(UniversalTaskTile.moreMenuAccessibleName)
-        .confirmationDialog(UniversalTaskTile.moreMenuAccessibleName, isPresented: $showingMoreDialog,
-                            titleVisibility: .hidden) {
-            contextMenuItems
+        .accessibilityLabel(menu.accessibilityLabel)
+    }
+
+    private func perform(_ kind: TileMenuEntryKind) {
+        switch kind {
+        case .taskDetails: callbacks.onTapTitle?()
+        case .moveToToday: callbacks.onMove?(.today)
+        case .moveToIdeas: callbacks.onMove?(.ideas)
+        case .change: callbacks.onEdit(tile)
+        case .goodFraming: callbacks.onRate(.up, tile)
+        case .badFraming: callbacks.onRate(.down, tile)
         }
     }
 

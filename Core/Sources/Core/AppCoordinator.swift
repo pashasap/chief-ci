@@ -5,14 +5,14 @@ import Observation
 @MainActor
 @Observable
 public final class AppCoordinator {
-    public var selectedTab: AppTab = .inbox {
+    public var selectedTab: AppTab = .home {
         didSet {
             if !suppressRouteSync {
                 activeRoute = .tab(selectedTab)
             }
         }
     }
-    public var activeRoute: AppRoute = .tab(.inbox)
+    public var activeRoute: AppRoute = .tab(.home)
     public private(set) var recordRequested = false
     public private(set) var pendingPairLink: String?
 

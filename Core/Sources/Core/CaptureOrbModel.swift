@@ -103,6 +103,17 @@ public final class CaptureOrbModel {
         }
     }
 
+    /// True while a text field owns the keyboard: the composer or Quick Chat.
+    public var isTyping: Bool {
+        switch mode {
+        case .keyboardComposer, .chat: true
+        default: false
+        }
+    }
+
+    /// Quick Chat focuses its field as soon as it opens.
+    public var composerFocused: Bool { mode == .chat }
+
     public init() {}
 
     public func tapOrb(availability: RecordAvailability = RecordAvailability()) {
