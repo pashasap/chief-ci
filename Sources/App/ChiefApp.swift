@@ -72,6 +72,11 @@ struct RootView: View {
             .ignoresSafeArea(.keyboard)
             .allowsHitTesting(orbModel.mode == .radialOpen)
             .auditRoot(orbModel.mode == .radialOpen ? environment.auditRootID("radial") : nil)
+            if orbModel.mode == .chat {
+                // A full-height layer, not a bottom inset: an inset gives the chat's scroll view no height.
+                ChatSheetView(environment: environment, onClose: { orbModel.dismiss() })
+                    .auditRoot(environment.auditRootID("chat"))
+            }
         }
         .background { containerMeasure }
         .sheet(isPresented: $auditFocusEditor) {
@@ -184,10 +189,7 @@ struct RootView: View {
             )
             .auditRoot(composerAuditRoot)
             .padding(.bottom, CGFloat(KeyboardInset.composerClearance))
-        case .chat:
-            ChatSheetView(environment: environment, onClose: { orbModel.dismiss() })
-                .auditRoot(environment.auditRootID("chat"))
-        case .idle, .radialOpen, .recording:
+        case .idle, .radialOpen, .recording, .chat:
             EmptyView()
         }
     }

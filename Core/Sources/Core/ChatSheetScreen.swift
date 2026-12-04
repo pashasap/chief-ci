@@ -26,6 +26,14 @@ public struct ChatSheetScreen: Equatable, Sendable {
         public let bubblePadding: Double
         public let composerSpacing: Double
         public let fieldMinimumHeight: Double
+        /// Gap between the status bar and the top of the sheet.
+        public let sheetTopMargin: Double
+        public let sheetCornerRadius: Double
+        /// Close and Send are capsule pills at least this tall.
+        public let pillMinimumHeight: Double
+        public let pillHorizontalPadding: Double
+        /// The field asks for focus again after this wait, once the orb menu has finished closing.
+        public let focusRetryMilliseconds: Int
     }
 
     public let labels: Labels
@@ -55,7 +63,12 @@ public struct ChatSheetScreen: Equatable, Sendable {
             turnSpacing: 10,
             bubblePadding: 12,
             composerSpacing: 10,
-            fieldMinimumHeight: DesignTokens.minimumTapTarget)
+            fieldMinimumHeight: DesignTokens.minimumTapTarget,
+            sheetTopMargin: 8,
+            sheetCornerRadius: 24,
+            pillMinimumHeight: DesignTokens.minimumTapTarget,
+            pillHorizontalPadding: 16,
+            focusRetryMilliseconds: 450)
     }
 
     /// The spoken text of one turn: who said it, then what was said.
