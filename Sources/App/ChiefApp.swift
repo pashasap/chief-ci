@@ -43,7 +43,7 @@ struct RootView: View {
     @State private var focusModel: FocusFilterModel
     @State private var briefingAudio: BriefingAudioModel
     @State private var orbModel = CaptureOrbModel()
-    @State private var keyboard = KeyboardFrameAdapter()
+    @State private var containerSize: CGSize = .zero
     @State private var auditFocusEditor = false
     @State private var framingStore: FramingSignalStore
 
@@ -60,21 +60,20 @@ struct RootView: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .bottom) {
-                AmbientScreenCanvas()
-                screenStack(proxy.size)
-                    .padding(.bottom, keyboard.inset(containerBottom: proxy.frame(in: .global).maxY))
-                OrbRadialMenuView(
-                    model: orbModel,
-                    availability: environment.recording.recordAvailability,
-                    onVoiceSelected: present
-                )
-                .allowsHitTesting(orbModel.mode == .radialOpen)
-                .auditRoot(orbModel.mode == .radialOpen ? environment.auditRootID("radial") : nil)
-            }
+        // The stack keeps the system keyboard safe area, so the composer and its controls end at the keyboard top.
+        ZStack(alignment: .bottom) {
+            AmbientScreenCanvas()
+            screenStack(containerSize)
+            OrbRadialMenuView(
+                model: orbModel,
+                availability: environment.recording.recordAvailability,
+                onVoiceSelected: present
+            )
+            .ignoresSafeArea(.keyboard)
+            .allowsHitTesting(orbModel.mode == .radialOpen)
+            .auditRoot(orbModel.mode == .radialOpen ? environment.auditRootID("radial") : nil)
         }
-        .ignoresSafeArea(.keyboard)
+        .background { containerMeasure }
         .sheet(isPresented: $auditFocusEditor) {
             FocusEditorSheet(model: focusModel).auditRoot(environment.auditRootID("focus-editor"))
         }
@@ -98,6 +97,15 @@ struct RootView: View {
                 Task { await environment.sync() }
             }
         }
+    }
+
+    /// Layout metrics use the size without the keyboard, so other screens keep their bar and panel sizes.
+    private var containerMeasure: some View {
+        Color.clear
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { containerSize = $0 }
+            .ignoresSafeArea(.keyboard)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private func screenStack(_ size: CGSize) -> some View {
