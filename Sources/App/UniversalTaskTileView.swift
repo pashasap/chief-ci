@@ -22,6 +22,8 @@ struct UniversalTaskTileView<TitleContent: View>: View {
     let tile: UniversalTaskTile
     let callbacks: TileViewCallbacks
     @ViewBuilder let titleContent: () -> TitleContent
+    /// Extra content drawn inside the card below the tile's own actions (pick mark, row pills).
+    var footerContent: AnyView? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -51,6 +53,7 @@ struct UniversalTaskTileView<TitleContent: View>: View {
             headerRow
             bodyBlock
             actionRow
+            footerContent
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -178,6 +181,13 @@ struct UniversalTaskTileView<TitleContent: View>: View {
         }
     }
 
+    /// The same tile with `content` drawn inside its card, below the tile's own actions.
+    func withFooter<Content: View>(@ViewBuilder _ content: () -> Content) -> Self {
+        var copy = self
+        copy.footerContent = AnyView(content())
+        return copy
+    }
+
     private var layout: TileActionLayout {
         TileActionLayout(width: 402, largestText: dynamicTypeSize.isAccessibilitySize)
     }
@@ -194,9 +204,7 @@ struct UniversalTaskTileView<TitleContent: View>: View {
                 .minimumScaleFactor(layout.labelMinimumScaleFactor)
                 .allowsTightening(true)
                 .frame(maxWidth: .infinity, minHeight: layout.rows.first?.first?.minimumHeight ?? 44)
-                .padding(.horizontal, 6)
-                .background(tint.opacity(0.14), in: Capsule())
-                .overlay(Capsule().strokeBorder(tint.opacity(0.28), lineWidth: 0.75))
+                .glassPill(tint)
         }
         .buttonStyle(.plain)
         .disabled(!tile.isEnabled)

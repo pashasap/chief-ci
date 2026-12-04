@@ -191,53 +191,38 @@ struct TodayView: View {
     private func taskRow(_ row: TodayTaskRow, tile: UniversalTaskTile, screen: TodayScreen) -> some View {
         var callbacks = tileCallbacks(tile, screen: screen)
         callbacks.onTapTitle = { sheetHandle = row.handle }
-        return VStack(alignment: .leading, spacing: 6) {
-            UniversalTaskTileView(tile: tile, callbacks: callbacks) {
-                // The row keeps its own clamp policy, and the tile's resolved limit wins when
-                // the card is expanded so the whole text shows.
-                Text(row.text)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Theme.text)
-                    .strikethrough(row.isStruck)
-                    .lineLimit(row.textLineLimit)
-                    .lineLimit(tile.resolvedTextLineLimit)
-                    .wrapping()
-            }
-            if let mark = row.pickMark { pickMark(mark) }
-            controlRow(row.controls, screen: screen)
+        let tileView = UniversalTaskTileView(tile: tile, callbacks: callbacks) {
+            // The row keeps its own clamp policy, and the tile's resolved limit wins when
+            // the card is expanded so the whole text shows.
+            Text(row.text)
+                .font(.body.weight(.medium))
+                .foregroundStyle(Theme.text)
+                .strikethrough(row.isStruck)
+                .lineLimit(row.textLineLimit)
+                .lineLimit(tile.resolvedTextLineLimit)
+                .wrapping()
         }
+        return withFooter(tileView, mark: row.pickMark, controls: row.controls, screen: screen)
     }
 
-    /// Kit's pick mark: the label, the catalog symbol and the token tint, all from Core.
-    private func pickMark(_ mark: PickMark) -> some View {
-        Label {
-            Text(mark.label).font(.caption.weight(.semibold))
-        } icon: {
-            Image(systemName: mark.systemImage).font(.caption)
-        }
-        .foregroundStyle(Theme.color(mark.tint))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(mark.label)
-    }
-
-    /// A candidate offered in Later: the universal tile, then Start, Keep and Drop.
+    /// A candidate offered in Later: the universal tile with Start, Keep and Drop on it.
     private func candidateTile(_ tile: TodayCandidateTile, screen: TodayScreen) -> some View {
-        VStack(alignment: .leading) {
-            UniversalTaskTileView(tile: tile.tile, callbacks: tileCallbacks(tile.tile, screen: screen))
-            controlRow(tile.controls, screen: screen)
-        }
+        let tileView = UniversalTaskTileView(tile: tile.tile, callbacks: tileCallbacks(tile.tile, screen: screen))
+        return withFooter(tileView, mark: nil, controls: tile.controls, screen: screen)
     }
 
-    @ViewBuilder private func controlRow(_ controls: [InboxControl], screen: TodayScreen) -> some View {
-        if !controls.isEmpty {
-            HStack(spacing: 8) {
-                ForEach(controls, id: \.action) { control in
-                    Button(control.label) { Task { await screen.perform(control) } }
-                        .frame(minWidth: control.minimumWidth, minHeight: control.minimumHeight)
-                        .disabled(!control.isEnabled)
-                        .accessibilityLabel(control.accessibilityLabel)
+    /// Puts Kit's pick mark and the row's control pills inside the tile's own card.
+    @ViewBuilder private func withFooter<T: View>(
+        _ tileView: UniversalTaskTileView<T>, mark: PickMark?, controls: [InboxControl], screen: TodayScreen
+    ) -> some View {
+        if mark != nil || !controls.isEmpty {
+            tileView.withFooter {
+                TileFooterView(mark: mark, controls: controls) { control in
+                    Task { await screen.perform(control) }
                 }
             }
+        } else {
+            tileView
         }
     }
 
