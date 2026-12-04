@@ -183,6 +183,7 @@ struct RootView: View {
                 }
             )
             .auditRoot(composerAuditRoot)
+            .padding(.bottom, CGFloat(KeyboardInset.composerClearance))
         case .chat:
             ChatSheetView(environment: environment, onClose: { orbModel.dismiss() })
                 .auditRoot(environment.auditRootID("chat"))

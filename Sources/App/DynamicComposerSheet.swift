@@ -106,11 +106,13 @@ struct DynamicComposerSheet: View {
 
     private func footerRow(_ screen: TypedCaptureScreen) -> some View {
         let controls = orbComposer.screen.controls
-        return HStack(spacing: 10) {
+        // Each label stays on one line; the row wraps to a second row when the pills do not fit.
+        return PillFlowLayout(spacing: 10) {
             ForEach(Array(controls.enumerated()), id: \.offset) { index, control in
                 footerButton(control, isPrimary: index == 0)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .confirmationDialog(
             orbComposer.pendingDiscard?.title ?? "", isPresented: discardPresented, titleVisibility: .visible
         ) {
@@ -137,9 +139,10 @@ struct DynamicComposerSheet: View {
             Text(control.label)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(isPrimary ? Theme.primaryWhite : Theme.text)
-                .wrapping()
-                .frame(maxWidth: .infinity, minHeight: Theme.minimumTapTarget)
+                .lineLimit(1)
+                .fixedSize()
                 .padding(.horizontal, 12)
+                .frame(minWidth: Theme.minimumTapTarget, minHeight: Theme.minimumTapTarget)
                 .background(footerBackground(isPrimary: isPrimary, enabled: enabled))
                 .clipShape(Capsule())
                 .overlay {

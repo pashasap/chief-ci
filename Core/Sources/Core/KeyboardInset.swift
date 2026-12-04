@@ -10,6 +10,11 @@ public enum KeyboardInset {
         while inset > .zero, containerBottom - inset > keyboardTop { inset = inset.nextUp }
         return inset
     }
+
+    /// Space below the typed composer card while it sits on the keyboard edge, in points.
+    /// The glass keyboard panel draws its rounded top about 16 points above its layout edge;
+    /// this leaves about 10 points of visible space between the card and the panel.
+    public static let composerClearance: Double = 26
 }
 
 /// One composer control frame in screen coordinates.
